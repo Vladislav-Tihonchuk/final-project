@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	db "final-project/database/db"
 	"final-project/pkg/api/nextdate"
-	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -44,15 +43,9 @@ func checkDate(task *db.Task) error {
 
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
-	body, err := io.ReadAll(r.Body)
+	err := json.NewDecoder(r.Body).Decode(&task)
 	if err != nil {
-		json.NewEncoder(w).Encode(map[string]string{
-			"error": err.Error(),
-		})
-		return
-	}
-	err = json.Unmarshal(body, &task)
-	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": err.Error(),
 		})
@@ -60,6 +53,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 	}
 	if task.Title == "" {
+		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": "title is required",
 		})
@@ -67,6 +61,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	err = checkDate(&task)
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": err.Error(),
 		})
@@ -74,6 +69,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := db.AddTask(&task)
 	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": err.Error(),
 		})

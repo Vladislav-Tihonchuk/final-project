@@ -17,7 +17,6 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = json.Unmarshal(body, &task)
-	err = json.Unmarshal(body, &task)
 	if err != nil {
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": err.Error(),

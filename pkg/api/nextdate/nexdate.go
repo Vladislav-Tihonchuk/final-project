@@ -7,8 +7,10 @@ import (
 	"time"
 )
 
+const dataConst = "20060102"
+
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
-	data, err := time.Parse("20060102", dstart)
+	data, err := time.Parse(dataConst, dstart)
 	if err != nil {
 		return "", fmt.Errorf("date parsing error")
 	}
@@ -81,5 +83,5 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	} else {
 		return "", fmt.Errorf("invalid character")
 	}
-	return data.Format("20060102"), nil
+	return data.Format(dataConst), nil
 }
